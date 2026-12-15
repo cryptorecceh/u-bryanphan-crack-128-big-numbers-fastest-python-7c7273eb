@@ -471,7 +471,13 @@ def is_prime(n):
 
 
 def brent(n, c=1, y0=2):
-    """Pollard-Brent: return a nontrivial factor of composite n."""
+    """Pollard-Brent: return a nontrivial factor of composite n.
+
+    Batched gcd (128 steps per gcd) keeps the inner loop to one
+    multiply-add-mod per step; the replay below only runs when a
+    batch catches both factors at once.
+    """
+    gcd = math.gcd
     y = y0
     r = 1
     g = 1
@@ -487,7 +493,7 @@ def brent(n, c=1, y0=2):
             for _ in range(m):
                 y = (y * y + c) % n
                 q = q * (x - y) % n
-            g = math.gcd(q, n)
+            g = gcd(q, n)
             k += 128
         r <<= 1
     if g == n:
@@ -496,7 +502,7 @@ def brent(n, c=1, y0=2):
         steps = 0
         while g == 1 and steps < 256:
             ys = (ys * ys + c) % n
-            g = math.gcd(x - ys, n)
+            g = gcd(x - ys, n)
             steps += 1
         if g == 1 or g == n:
             return brent(n, c + 2, y0 + 3)
